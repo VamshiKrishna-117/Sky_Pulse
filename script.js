@@ -540,7 +540,7 @@ function closeError() {
   document.getElementById("error-popup").classList.add("hidden");
 }
 
-// Show extreme heat alert
+// Show extreme  heat alert
 function showHeatAlert(temp, city) {
   const alert = document.getElementById("heat-alert");
   document.getElementById("heat-alert-message").textContent =
