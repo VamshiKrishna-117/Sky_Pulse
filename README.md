@@ -49,3 +49,7 @@ Switch between °C and °F from the current weather section
 Scroll down to view the 5-day forecast
 
 
+Notes:
+API key activation can take some time
+Location feature may need HTTPS in some browsers
+Forecast is simplified to one main reading per day
