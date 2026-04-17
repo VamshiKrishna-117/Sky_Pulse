@@ -508,7 +508,7 @@ function applyWeatherBackground(conditionMain, iconCode) {
 //   UI HELPER FUNCTIONS
 // =====================================================
 
-// Show or hide the loading spinner
+// Show or hide the  loading spinner
 function showLoading(isLoading) {
   const loading = document.getElementById("loading");
   const weatherContent = document.getElementById("weather-content");
