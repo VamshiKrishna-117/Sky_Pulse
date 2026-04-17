@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyPulse – Weather Forecast</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="min-h-screen transition-all duration-700" id="app-body">
+    <!-- ==================== CUSTOM ERROR POPUP ==================== -->
+    <div
+      id="error-popup"
+      class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md"
+    >
+      <div
+        class="bg-red-500 text-white rounded-2xl px-5 py-4 shadow-2xl flex items-start gap-3 animate-slide-down"
+      >
+        <span class="text-2xl mt-0.5"></span>
+        <div>
+          <p class="font-bold text-base">Oops!</p>
+          <p id="error-message" class="text-sm mt-0.5 opacity-90"></p>
+        </div>
+        <button
+          onclick="closeError()"
+          class="ml-auto text-white opacity-70 hover:opacity-100 text-xl leading-none"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== EXTREME TEMP ALERT ==================== -->
+    <div
+      id="heat-alert"
+      class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md"
+    >
+      <div
+        class="bg-orange-500 text-white rounded-2xl px-5 py-4 shadow-2xl flex items-start gap-3"
+      >
+        <span class="text-2xl mt-0.5"></span>
+        <div>
+          <p class="font-bold text-base">Extreme Heat Warning!</p>
+          <p id="heat-alert-message" class="text-sm mt-0.5 opacity-90"></p>
+        </div>
+        <button
+          onclick="closeHeatAlert()"
+          class="ml-auto text-white opacity-70 hover:opacity-100 text-xl leading-none"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-3xl"></span>
+        <span class="logo-text text-2xl font-black tracking-tight">SkyPulse</span>
+      </div>
+      <p class="text-sm opacity-60 font-medium hidden sm:block">Live Weather Forecasts</p>
+    </nav>
+
+    <!-- ==================== MAIN LAYOUT ==================== -->
+    <main class="container mx-auto px-4 py-6 max-w-6xl">
+      <!-- Search Section -->
+      <div class="search-card rounded-3xl p-6 mb-6 shadow-lg">
+        <h2 class="text-lg font-bold mb-4 section-label">Search Location</h2>
+
+        <!-- Search Input with Dropdown -->
+        <div class="relative">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input
+                type="text"
+                id="city-input"
+                placeholder="E.g., New York, London, Tokyo..."
+                class="search-input w-full rounded-xl px-4 py-3 pr-10 text-sm font-medium outline-none"
+                autocomplete="off"
+              />
+              <!-- Clear Button inside input -->
+              <button
+                id="clear-btn"
+                onclick="clearInput()"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-lg"
+              >
+                ✕
+              </button>
+            </div>
+            <button
+              id="search-btn"
+              onclick="searchCity()"
+              class="action-btn primary-btn rounded-xl px-6 py-3 text-sm font-bold"
+            >
+              Search
+            </button>
+          </div>
+
+          <!-- Recently Searched Dropdown -->
+          <div
+            id="recent-dropdown"
+            class="hidden absolute top-full left-0 right-0 mt-2 recent-dropdown rounded-xl shadow-xl z-30 overflow-hidden"
+          >
+            <div class="px-4 py-2 flex items-center justify-between border-b border-white/10">
+              <p class="text-xs font-bold uppercase opacity-50 tracking-widest">Recent Searches</p>
+              <button onclick="clearRecentCities()" class="text-xs opacity-50 hover:opacity-80">Clear all</button>
+            </div>
+            <ul id="recent-list" class="max-h-48 overflow-y-auto"></ul>
+          </div>
+        </div>
+
+        <!-- OR Divider -->
+        <div class="flex items-center gap-3 my-4">
+          <div class="flex-1 h-px divider-line"></div>
+          <span class="text-xs font-bold opacity-40 uppercase tracking-widest">or</span>
+          <div class="flex-1 h-px divider-line"></div>
+        </div>
+
+        <!-- Use Current Location Button -->
+        <button
+          id="location-btn"
+          onclick="getCurrentLocation()"
+          class="action-btn secondary-btn w-full rounded-xl px-6 py-3 text-sm font-bold flex items-center justify-center gap-2"
+        >
+          <span></span> Use My Current Location
+        </button>
+      </div>
+
+      <!-- ==================== WEATHER CONTENT ==================== -->
+      <!-- Loading Spinner -->
+      <div id="loading" class="hidden text-center py-20">
+        <div class="spinner mx-auto mb-4"></div>
+        <p class="text-sm opacity-50 font-medium">Fetching weather data...</p>
+      </div>
+
+      <!-- Weather Data Section (hidden initially) -->
+      <div id="weather-content" class="hidden">
+
+        <!-- TODAY'S WEATHER CARD -->
+        <div id="today-card" class="today-card rounded-3xl p-6 mb-6 shadow-lg relative overflow-hidden">
+          <!-- Rain overlay (shown when rainy) -->
+          <div id="rain-overlay" class="hidden absolute inset-0 rain-bg pointer-events-none rounded-3xl"></div>
+
+          <div class="relative z-10">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <!-- Left: City + Date + Stats -->
+              <div>
+                <h1 id="city-name" class="city-title font-black text-4xl mb-1"></h1>
+                <p id="today-date" class="text-sm opacity-60 font-medium mb-5"></p>
+
+                <!-- Temperature + Toggle -->
+                <div class="flex items-end gap-4 mb-4">
+                  <span id="today-temp" class="temp-display font-black"></span>
+                  <div class="flex bg-white/10 rounded-lg overflow-hidden mb-2">
+                    <button
+                      id="btn-celsius"
+                      onclick="setUnit('C')"
+                      class="unit-btn px-3 py-1.5 text-sm font-bold active-unit"
+                    >°C</button>
+                    <button
+                      id="btn-fahrenheit"
+                      onclick="setUnit('F')"
+                      class="unit-btn px-3 py-1.5 text-sm font-bold"
+                    >°F</button>
+                  </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="flex flex-wrap gap-4">
+                  <div class="stat-chip flex items-center gap-2 rounded-xl px-4 py-2">
+                    <span class="text-lg"></span>
+                    <div>
+                      <p class="text-xs opacity-50 font-semibold">Humidity</p>
+                      <p id="today-humidity" class="text-sm font-bold"></p>
+                    </div>
+                  </div>
+                  <div class="stat-chip flex items-center gap-2 rounded-xl px-4 py-2">
+                    <span class="text-lg"></span>
+                    <div>
+                      <p class="text-xs opacity-50 font-semibold">Wind</p>
+                      <p id="today-wind" class="text-sm font-bold"></p>
+                    </div>
+                  </div>
+                  <div class="stat-chip flex items-center gap-2 rounded-xl px-4 py-2">
+                    <span class="text-lg"></span>
+                    <div>
+                      <p class="text-xs opacity-50 font-semibold">Feels Like</p>
+                      <p id="today-feels" class="text-sm font-bold"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Weather Icon + Condition -->
+              <div class="flex flex-col items-center sm:items-end">
+                <div id="today-icon" class="weather-icon-big mb-2"></div>
+                <p id="today-condition" class="condition-text text-center sm:text-right font-bold text-base"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-DAY FORECAST SECTION -->
+        <div>
+          <h2 class="text-lg font-bold mb-4 section-label">5-Day Forecast</h2>
+          <div
+            id="forecast-grid"
+            class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Empty State (shown before any search) -->
+      <div id="empty-state" class="text-center py-20">
+        <div class="text-7xl mb-4"></div>
+        <h3 class="font-black text-2xl mb-2 empty-title">Where in the world?</h3>
+        <p class="text-sm opacity-50 font-medium">Search for a city or use your current location to get started.</p>
+      </div>
+    </main>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+  </body>
+</html>
