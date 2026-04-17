@@ -523,7 +523,7 @@ function showLoading(isLoading) {
   }
 }
 
-// Show the error popup with a custom message
+// Show the error popup with a  custom message
 function showError(message) {
   const popup = document.getElementById("error-popup");
   document.getElementById("error-message").textContent = message;
