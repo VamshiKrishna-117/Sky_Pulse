@@ -548,7 +548,7 @@ function showHeatAlert(temp, city) {
   alert.classList.remove("hidden");
 }
 
-// Close the heat alert
+// Close the heat  alert
 function closeHeatAlert() {
   document.getElementById("heat-alert").classList.add("hidden");
 }
